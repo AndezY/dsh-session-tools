@@ -38,13 +38,16 @@ const plugin = await import('../lib/index.js')
 
 // 会话"活在宿主里"的假象：sessions.get(id) 一直返回对象，模拟主面板/文档页占着它
 const liveSessions = new Map()
-const fakeAgent = {
-  status: 'running',
+// agent 按会话分开：只有真在跑的那个才应该挡住删除
+const agentsMap = new Map()
+const makeAgent = (status) => ({
+  status,
   cancelled: 0,
   disposed: 0,
   cancel() { this.cancelled += 1 },
   dispose() { this.disposed += 1 },
-}
+})
+const fakeAgent = makeAgent('running')
 const fakeSessions = {
   get: (id) => liveSessions.get(id),
   detach: (id) => { liveSessions.delete(id) },
@@ -52,7 +55,7 @@ const fakeSessions = {
 let captured = null
 const ctx = {
   effect: (fn) => fn(),
-  get: (name) => (name === 'sessions' ? fakeSessions : name === 'agents' ? { get: () => fakeAgent } : undefined),
+  get: (name) => (name === 'sessions' ? fakeSessions : name === 'agents' ? { get: (id) => agentsMap.get(id) } : undefined),
   webServer: {
     register: (spec, label) => {
       captured = { spec, label }
@@ -193,7 +196,27 @@ console.log('caps ok: purge / force 都对外声明，界面才能按能力放�
   console.log('restore ok: 并发/重复调用都不再报失败')
 }
 
-// force：会话还挂在宿主里 → 普通删除报 still-live，强制删除照删不误
+// 0.5.16 回归：sessions.get() 命中 ≠ 被占着。只在宿主缓存里、既没开着也没在跑的会话，
+// 必须一次点掉，不许再报 still-live（这就是"每个都要点强制"的退化根源）。
+const cachedSessionId = 'session-route-cached-1111-2222-333333333333'
+const cachedDir = path.join(tmpHome, 'sessions', '--tmp--', cachedSessionId)
+fs.mkdirSync(cachedDir, { recursive: true })
+fs.writeFileSync(
+  path.join(cachedDir, 'session.v4.jsonl.zstd'),
+  zlib.zstdCompressSync(Buffer.from(JSON.stringify({ type: 'session', version: 4, id: cachedSessionId, cwd: wsDir }) + '\n', 'utf8')),
+)
+liveSessions.set(cachedSessionId, { id: cachedSessionId })
+const quickStart = Date.now()
+const quick = await call({ op: 'delete', sessionId: cachedSessionId, deleteArtifacts: false })
+const quickMs = Date.now() - quickStart
+assert.equal(quick.data.ok, true, 'cached-but-idle session deletes on the first click: ' + JSON.stringify(quick.data.error || ''))
+assert.equal(quick.data.code, undefined, 'no still-live code any more')
+assert.equal(quick.data.forced, false, 'no force needed')
+assert.ok(!fs.existsSync(cachedDir), 'its directory is gone')
+assert.ok(quickMs < 900, 'and it does not sit in a wait loop first (' + quickMs + 'ms)')
+console.log('cached session ok: 一次点掉，不报 still-live，耗时 ' + quickMs + 'ms')
+
+// 真开着（客户端说 open:true）且宿主不放：自动升级成硬拆，不再要求用户先点强制
 const forceSessionId = 'session-route-force-1111-2222-333333333333'
 const forceDir = path.join(tmpHome, 'sessions', '--tmp--', forceSessionId)
 fs.mkdirSync(forceDir, { recursive: true })
@@ -202,18 +225,16 @@ fs.writeFileSync(
   zlib.zstdCompressSync(Buffer.from(JSON.stringify({ type: 'session', version: 4, id: forceSessionId, cwd: wsDir }) + '\n', 'utf8')),
 )
 liveSessions.set(forceSessionId, { id: forceSessionId })
-const stillLive = await call({ op: 'delete', sessionId: forceSessionId, deleteArtifacts: false })
-assert.equal(stillLive.data.ok, false, 'plain delete refuses a live session')
-assert.equal(stillLive.data.code, 'still-live', 'still-live is reported to the client')
-assert.ok(fs.existsSync(forceDir), 'files untouched when the session is still live')
-
-const forced = await call({ op: 'delete', sessionId: forceSessionId, deleteArtifacts: false, force: true, trash: true })
-assert.equal(forced.data.ok, true, JSON.stringify(forced.data))
-assert.equal(forced.data.forced, true, 'forced flag reported')
-assert.ok(forced.data.stop && forced.data.stop.cancelled === true, 'running turn cancelled first')
-assert.ok(forced.data.hardStop && Array.isArray(forced.data.hardStop.attempts), 'hard stop attempts recorded')
+agentsMap.set(forceSessionId, fakeAgent)
+// 0.5.16：开着也照删——客户端说 open:true，宿主等一小会儿再自动升级成硬拆，
+// 不再把 still-live 摔给用户当"你去手动点强制"。
+const autoForced = await call({ op: 'delete', sessionId: forceSessionId, deleteArtifacts: false, open: true })
+assert.equal(autoForced.data.ok, true, 'open session deletes anyway: ' + JSON.stringify(autoForced.data.error || ''))
+assert.equal(autoForced.data.forced, true, 'auto-escalated to force')
+assert.ok(autoForced.data.stop && autoForced.data.stop.cancelled === true, 'running turn cancelled first')
+assert.ok(autoForced.data.hardStop && Array.isArray(autoForced.data.hardStop.attempts), 'hard stop attempts recorded')
 assert.ok(!fs.existsSync(forceDir), 'session directory gone despite being live')
-console.log('force delete ok: still-live 被拦、force 照删、硬拆有记录')
+console.log('force delete ok: 开着的会话自动硬拆后照删，不再要求用户先点强制')
 // 未知 op
 const bogus = await call({ op: 'nope' })
 assert.equal(bogus.data.ok, false)

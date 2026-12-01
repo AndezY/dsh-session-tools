@@ -180,13 +180,20 @@ Say ('  installer-mac.zip      ' + [math]::Round((Get-Item $mirrorMac).Length / 
 
 # tar.gz 备用：GitHub 的附件处理器偶尔吃不下 zip，tar 走另一条通道
 $tarStage = Join-Path ([IO.Path]::GetTempPath()) ('dsst-tar-' + [guid]::NewGuid().ToString('N'))
+$tarOut = Join-Path ([IO.Path]::GetTempPath()) ('dsst-out-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tarStage -Force | Out-Null
+New-Item -ItemType Directory -Path $tarOut -Force | Out-Null
 try {
   Expand-Archive -LiteralPath $macZip -DestinationPath $tarStage -Force
   if (Test-Path -LiteralPath $mirrorTar) { Remove-Item -LiteralPath $mirrorTar -Force }
-  Push-Location $tarStage
+  # 产物必须落在被压缩目录之外：放在里面 tar 会边写边读，报 "file changed as we read it"。
+  # 也不能把带盘符的绝对路径直接给 tar -czf：GNU tar 会把 "E:" 当成远端主机（Cannot connect to E:）。
+  Push-Location $tarOut
   try {
-    & tar -czf $mirrorTar . 2>&1 | Out-Null
+    & tar -czf payload.tar.gz -C $tarStage . 2>&1 | Out-Null
+    if (Test-Path -LiteralPath '.\payload.tar.gz') {
+      Move-Item -LiteralPath '.\payload.tar.gz' -Destination $mirrorTar -Force
+    }
   } finally {
     Pop-Location
   }
@@ -197,6 +204,7 @@ try {
   }
 } finally {
   try { Remove-Item -LiteralPath $tarStage -Recurse -Force } catch { }
+  try { Remove-Item -LiteralPath $tarOut -Recurse -Force } catch { }
 }
 
 # 版本清单：谁下到的是哪一版、字节数、sha256 都写在这里

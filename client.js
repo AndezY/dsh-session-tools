@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 	const name = "dsh-session-tools";
 	const inject = ["slots", "locale"];
 	const NS = "session-tools";
-	const VERSION = "0.5.15";
+	const VERSION = "0.5.16";
 	const API = "/session-tools/api";
 
 	let translate = (key) => key;
@@ -618,6 +618,9 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 					keep: supportsKeep ? keptFiles.map((item) => item.path) : [],
 					keepMode: supportsExport && opts.keepMode === "export" ? "export" : "stay",
 					trash: supportsTrash && opts.trash === true,
+					// 只有客户端知道"这个会话是不是正开在主面板里"。宿主以前拿 sessions.get()
+					// 当依据，那个表基本命中所有历史会话，于是每条都逼着点强制。
+					open: wasCurrent === true,
 					waitForRelease: wasCurrent === true && !forced,
 					force: forced,
 				}, 120000);
@@ -1130,6 +1133,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 						keep: [],
 						keepMode: "stay",
 						trash: mode === "trash",
+						open: currentSessionId() === row.id,
 						waitForRelease: force !== true,
 						force: force === true,
 					}, 180000);
