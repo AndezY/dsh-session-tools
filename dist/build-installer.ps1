@@ -176,6 +176,21 @@ $mirrorTar = Join-Path $relDir 'installer-mac.tar.gz'
 Copy-Item -LiteralPath $cmdPath -Destination $mirrorCmd -Force
 Copy-Item -LiteralPath $macZip -Destination $mirrorMac -Force
 Say ('  installer-windows.cmd  ' + [math]::Round((Get-Item $mirrorCmd).Length / 1KB, 1) + ' KB')
+
+# Windows 的 zip 版：jsDelivr 等 CDN 会拒绝 .cmd 扩展名（403），只认压缩包；
+# 浏览器下 .cmd 也会被 SmartScreen 拦，套一层 zip 反而少一层惊吓。
+$mirrorWinZip = Join-Path $relDir 'installer-windows.zip'
+$winZipStage = Join-Path ([IO.Path]::GetTempPath()) ('dsst-win-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $winZipStage -Force | Out-Null
+try {
+  Copy-Item -LiteralPath $cmdPath -Destination (Join-Path $winZipStage (Split-Path -Leaf $cmdPath)) -Force
+  Copy-Item -LiteralPath (Join-Path $pluginRoot 'dist\安装说明.txt') -Destination (Join-Path $winZipStage '安装说明.txt') -Force
+  if (Test-Path -LiteralPath $mirrorWinZip) { Remove-Item -LiteralPath $mirrorWinZip -Force }
+  Compress-Archive -Path (Join-Path $winZipStage '*') -DestinationPath $mirrorWinZip -CompressionLevel Optimal
+  Say ('  installer-windows.zip  ' + [math]::Round((Get-Item $mirrorWinZip).Length / 1KB, 1) + ' KB')
+} finally {
+  try { Remove-Item -LiteralPath $winZipStage -Recurse -Force } catch { }
+}
 Say ('  installer-mac.zip      ' + [math]::Round((Get-Item $mirrorMac).Length / 1KB, 1) + ' KB')
 
 # tar.gz 备用：GitHub 的附件处理器偶尔吃不下 zip，tar 走另一条通道
@@ -213,7 +228,7 @@ $manifest = [ordered]@{
   builtAt   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
   files     = [ordered]@{}
 }
-foreach ($name in @('installer-windows.cmd', 'installer-mac.zip', 'installer-mac.tar.gz')) {
+foreach ($name in @('installer-windows.cmd', 'installer-windows.zip', 'installer-mac.zip', 'installer-mac.tar.gz')) {
   $path = Join-Path $relDir $name
   if (-not (Test-Path -LiteralPath $path)) { continue }
   $manifest.files[$name] = [ordered]@{

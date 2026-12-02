@@ -1,22 +1,22 @@
 {
-    "version": "0.5.16",
-    "builtAt": "2026-12-02T04:44:05Z",
-    "files": {
-        "installer-windows.cmd": {
-            "bytes": 125305,
-            "sha256": "96bcd093535a45fb7495159d6f91202ce4441dacb92c0cf9081cecefce4dcd32"
-        },
-        "installer-mac.zip": {
-            "bytes": 72011,
-            "sha256": "6cde2a79e4056f6aabc3dbffbdbce41c97afa988dddd9fbf43ab97ed34e58154"
-        },
-        "installer-mac.tar.gz": {
-            "bytes": 66233,
-            "sha256": "0d054cc4e3ac31727bd0d339ee23da8796812e77bfa2e66600c0805057dca59c"
-        },
-        "dsh-session-tools.tgz": {
-            "bytes": 61158,
-            "sha256": "1ad905ec9032013009524f80848ad844cf1e0b006997bbac7973e34e147f38a9"
-        }
-    }
+    "version":  "0.5.16",
+    "builtAt":  "2026-12-02T09:06:02Z",
+    "files":  {
+                  "installer-windows.cmd":  {
+                                                "bytes":  125305,
+                                                "sha256":  "96bcd093535a45fb7495159d6f91202ce4441dacb92c0cf9081cecefce4dcd32"
+                                            },
+                  "installer-windows.zip":  {
+                                                "bytes":  82692,
+                                                "sha256":  "813b39ba4e08a32e891c9ea4c05598442c8e2e1c22b73934c4641186a122d8be"
+                                            },
+                  "installer-mac.zip":  {
+                                            "bytes":  72011,
+                                            "sha256":  "6cde2a79e4056f6aabc3dbffbdbce41c97afa988dddd9fbf43ab97ed34e58154"
+                                        },
+                  "installer-mac.tar.gz":  {
+                                               "bytes":  66234,
+                                               "sha256":  "5dda33e5a55c971363c0d5690b4a787f4e8d4a0fe89fba9abea3a01dba001c07"
+                                           }
+              }
 }
