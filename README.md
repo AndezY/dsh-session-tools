@@ -34,18 +34,22 @@ dsh plugin add github:AndezY/dsh-session-tools
 
 **② 直接下载安装包（仓库内镜像，链接永久有效）**
 
+> 🇨🇳 国内网络请用下载页：**https://andezy.github.io/dsh-session-tools/** ——文件走 jsDelivr（gcore 节点），不需要翻墙。
+> 页面本身只负责跳转，文件直链是 `https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@main/release/installer-windows.zip` 这一族。
+
 文件名固定、不带版本号——每次发版只覆盖同名文件，下面的链接永远不用改。
 当前版本与 sha256 记在 [`release/VERSION.json`](release/VERSION.json)。
 
 | 平台 | 下载 |
 |---|---|
-| Windows | [`installer-windows.cmd`](release/installer-windows.cmd) |
+| Windows（推荐，套 zip 以免浏览器拦 .cmd） | [`installer-windows.zip`](release/installer-windows.zip) |
+| Windows（单文件 .cmd） | [`installer-windows.cmd`](release/installer-windows.cmd) |
 | macOS | [`installer-mac.zip`](release/installer-mac.zip) · 备用 [`installer-mac.tar.gz`](release/installer-mac.tar.gz) |
 
 命令行取：
 
 ```bash
-curl -L -o install.cmd https://github.com/AndezY/dsh-session-tools/raw/main/release/installer-windows.cmd
+curl -L -o install.cmd https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@main/release/installer-windows.cmd
 ```
 
 想核对下载到的文件，看 [`release/VERSION.json`](release/VERSION.json) 里的 `sha256`：

@@ -100,10 +100,12 @@
 
 <script>
 (function () {
-  // 所有下载都走 jsDelivr 的 gcore 节点（国内可直连）；tag 固定版本，内容不可变。
-  var TAG = 'v0.5.16';
-  var BASE = 'https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@' + TAG + '/release/';
-  var ALT = 'https://fastly.jsdelivr.net/gh/AndezY/dsh-session-tools@' + TAG + '/release/';
+  // 所有下载都走 jsDelivr 的 gcore 节点（国内可直连）。
+  // 用 @main 而不是固定 tag：发新版覆盖 release/ 同名文件后页面自动指向新包，
+  // 代价是 jsDelivr 有缓存窗口（约 12 小时），急着看到新版的用 GitHub Releases。
+  var REF = 'main';
+  var BASE = 'https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
+  var ALT = 'https://fastly.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
   var GHREL = 'https://github.com/AndezY/dsh-session-tools/releases/latest';
 
   function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
@@ -139,8 +141,8 @@
       }
     })
     .catch(function () {
-      // 拉不到清单也不影响下载按钮（链接是写死的）
-      set('ver', 'v0.5.16'); set('ver2', 'v0.5.16');
+      // 拉不到清单也不影响下载按钮（链接是写死的），只是版本号显示不出来
+      set('ver', 'v0.5.16+'); set('ver2', '见 VERSION.json');
     });
 
   // 一条线路被墙/抽风时，点这里一键把页面所有下载链切到 fastly 节点
