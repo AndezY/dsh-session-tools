@@ -240,6 +240,21 @@ $manifestPath = Join-Path $relDir 'VERSION.json'
 [IO.File]::WriteAllText($manifestPath, (($manifest | ConvertTo-Json -Depth 5) + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Say ('  VERSION.json -> ' + $version)
 
+# 下载页的 jsDelivr 引用必须钉在 tag 上（@main 的「分支→commit」缓存 12 小时且 purge 无效），
+# 所以每次构建把页面里的 tag 改成当前版本；之后照常 commit + push + 打同名 tag 即可。
+$pagePath = Join-Path $pluginRoot 'docs\download.html'
+if (Test-Path -LiteralPath $pagePath) {
+  $pageText = [IO.File]::ReadAllText($pagePath)
+  $newTag = 'v' + $version
+  $pageNew = [regex]::Replace($pageText, "var REF = '[^']*'", ("var REF = '" + $newTag + "'"))
+  if ($pageNew -ne $pageText) {
+    [IO.File]::WriteAllText($pagePath, $pageNew, (New-Object System.Text.UTF8Encoding($false)))
+    Say ('  docs/download.html 引用 tag -> ' + $newTag)
+  } else {
+    Say ('  docs/download.html 引用 tag 已是 ' + $newTag)
+  }
+}
+
 Step '完成'
 Say ('  输出目录：' + $OutDir)
 Say ('  release 镜像：' + $relDir)

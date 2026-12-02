@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 	const name = "dsh-session-tools";
 	const inject = ["slots", "locale"];
 	const NS = "session-tools";
-	const VERSION = "0.5.16";
+	const VERSION = "0.5.17";
 	const API = "/session-tools/api";
 
 	let translate = (key) => key;

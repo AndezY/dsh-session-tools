@@ -2,6 +2,10 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.5.17
+
+- 分发工具链：新增 `release/installer-windows.zip`（CDN 与浏览器都拒收裸 `.cmd`）与 `docs/download.html` 国内下载页（jsDelivr gcore 节点，GitHub Pages 托管）；插件运行代码与 0.5.16 相同。
+
 ## 0.5.16
 
 - **修回归：不该再逼人点「强制结束并删除」。** 0.5.11 起宿主拿 `sessions.get(id) !== undefined`
