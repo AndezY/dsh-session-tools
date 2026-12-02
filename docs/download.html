@@ -105,7 +105,7 @@
   // 代价是 jsDelivr 有缓存窗口（约 12 小时），急着看到新版的用 GitHub Releases。
   var REF = 'main';
   var BASE = 'https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
-  var ALT = 'https://fastly.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
+  var ALT = 'https://testingcf.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
   var GHREL = 'https://github.com/AndezY/dsh-session-tools/releases/latest';
 
   function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
@@ -154,7 +154,7 @@
         var el = document.getElementById(id);
         if (el && el.href) el.href = el.href.replace(BASE, ALT);
       });
-      swap.textContent = '已切到备用线路（fastly）';
+      swap.textContent = '已切到备用线路（testingcf）';
     });
   }
 })();
