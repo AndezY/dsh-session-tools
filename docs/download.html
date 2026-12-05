@@ -110,7 +110,7 @@
   // 关键：这里必须写死一个 tag，不能用 @main——jsDelivr 会把「分支名→commit」的解析缓存 12 小时，
   // purge 也刷不掉，发新版后别人可能还下到旧包。tag 是不可变内容，天然没有缓存问题。
   // 因此每次发版：先打 tag vX.Y.Z 并 push，再把下面这行改成新 tag（dist/build-installer.ps1 会自动改）。
-  var REF = 'v0.5.18';
+  var REF = 'v0.5.19';
   var BASE = 'https://gcore.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
   var ALT = 'https://testingcf.jsdelivr.net/gh/AndezY/dsh-session-tools@' + REF + '/release/';
   var GHREL = 'https://github.com/AndezY/dsh-session-tools/releases/latest';

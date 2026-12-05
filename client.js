@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 	const name = "dsh-session-tools";
 	const inject = ["slots", "locale"];
 	const NS = "session-tools";
-	const VERSION = "0.5.18";
+	const VERSION = "0.5.19";
 	const API = "/session-tools/api";
 
 	let translate = (key) => key;
@@ -1347,15 +1347,39 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 	/**
 	 * 宿主和界面对不上时的一条提醒。
 	 * 只在两边版本都拿到了、且确实不同的时候才说话。
+	 *
+	 * 现实里最常见的不是"用户没退"，而是"以为退了"：macOS 上 ⌘Q 结束了界面进程，
+	 * 但宿主/helper 进程还在跑（或者菜单栏图标还留着），重开窗口照样连着旧宿主。
+	 * 所以除了让他退出，再给一条能把残留进程清干净的命令 —— 他能直接复制粘贴，
+	 * 比"再退出一次"有用。
 	 */
+	function hostKillCommand() {
+		try {
+			const ua = String((navigator && navigator.userAgent) || "");
+			const plat = String((navigator && navigator.platform) || "");
+			if (/Mac|iPhone|iPad/i.test(plat) || /Mac OS X/i.test(ua)) {
+				return 'pkill -f "DeepSeek Harness"';
+			}
+			if (/Win/i.test(plat) || /Windows/i.test(ua)) {
+				return 'taskkill /IM "DeepSeek Harness.exe" /F';
+			}
+		} catch { /* ignore */ }
+		return "";
+	}
+
 	function HostMismatch({ info }) {
 		const t = useT();
 		if (!info || !info.reached) return null;
 		if (!info.version || info.version === VERSION) return null;
+		const cmd = hostKillCommand();
 		return h("div", { className: "dst-error" },
 			t("host.stale")
 				.replace("{host}", info.version)
-				.replace("{ui}", VERSION));
+				.replace("{ui}", VERSION),
+			cmd
+				? h("div", { className: "dst-stale-cmd" },
+					t("host.staleCmd").replace("{cmd}", cmd))
+				: null);
 	}
 
 	/* ------------------------------------------------- 回收站面板（v0.5.5） */
@@ -1767,6 +1791,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 .dst-done{padding:8px 10px;border-radius:8px;background:rgba(90,170,120,.16);color:#a9dcb8;font-size:12.5px}
 .dst-warn{padding:8px 10px;border-radius:8px;background:rgba(190,160,80,.16);color:#e8d29a;font-size:12.5px;line-height:1.5}
 .dst-error{padding:8px 10px;border-radius:8px;background:rgba(190,80,80,.18);color:#f0b5b5;font-size:12.5px;word-break:break-word}
+.dst-stale-cmd{margin-top:6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;opacity:.92;user-select:all}
 .dst-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
 .dst-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1,#444);background:transparent;color:inherit;border-radius:8px;padding:7px 14px;cursor:pointer;font:13px/1.2 inherit;font-weight:600}
 .dst-btn:hover:not(:disabled){filter:brightness(1.18)}
@@ -1892,6 +1917,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 		"done.forced": "该会话当时仍挂在宿主里，已强制结束并删除。",		"done.pending": "这个会话没删干净：宿主里那个对象还活着，把日志又写回来了。完全退出 DSH 再删一次。",
 		"done.passes": "宿主把文件写回来了，已经自动重删（共 {n} 轮）。",		"undo.already": "这批已经还原过了（文件都在原处）",		"host.stale": "宿主侧插件是 {host}，界面是 {ui}：两边对不上。DSH 的宿主代码只在进程启动时加载一次——请「完全退出」DSH（不是关窗口）再重新启动。",
 		"host.staleHint": "这条需要宿主侧重启后才可用：完全退出 DSH 再启动。",
+		"host.staleCmd": "如果已经退出过还是这样，说明还有残留进程没结束 —— 在「终端」里贴这行，回车后再打开 DSH：{cmd}",
 		"host.forceUnavailable": "宿主侧还是旧版本，不认强制删除。完全退出 DSH 再启动一次就能用。",
 		"trash.purgeUnavailable": "需重启",		"batch.residual": "其中 {n} 条是磁盘上的残留：侧栏里已经没有了（删过一次，账目被摘掉），勾上删掉可以顺手清干净。",
 		"batch.tagResidual": "残留",
@@ -2011,6 +2037,7 @@ window.__ModuleLoader__.load({ id: "dsh-session-tools", factory: (require) => {
 		"done.forced": "That session was still live in the host; it was force-stopped and deleted.",		"done.pending": "This session was not fully deleted: the live object wrote its log back. Quit DSH completely and delete it again.",
 		"done.passes": "The host wrote the files back, so the delete was retried ({n} passes).",		"undo.already": "Already restored — the files are back in place",		"host.stale": "The host plugin is {host} but this UI is {ui}. DSH loads host code once at process start — quit DSH completely (not just the window) and start it again.",
 		"host.staleHint": "Needs a host restart: quit DSH completely, then start it again.",
+		"host.staleCmd": "Still showing this after quitting? A leftover process is still running — paste this in Terminal, press Return, then start DSH again: {cmd}",
 		"host.forceUnavailable": "The host side is an older build and does not know force delete. Quit DSH completely and start it again.",
 		"trash.purgeUnavailable": "Restart needed",		"batch.residual": "{n} of these only exist on disk — they were deleted once and dropped from the sidebar. Ticking them cleans up the leftovers.",
 		"batch.tagResidual": "leftover",
