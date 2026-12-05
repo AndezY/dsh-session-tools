@@ -114,7 +114,13 @@ function Get-PkgVersion {
 }
 
 function Get-DshProcesses {
-    return @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'DeepSeek Harness' })
+    # 不能只认 'DeepSeek Harness' 这一个字面名字：Electron 换壳、改品牌、加后缀都会漏检，
+    # 漏检的后果是「装的时候 DSH 还开着 → 宿主留在旧版本、界面已经是新版本」，面板红字报对不上。
+    # 只按 deepseek / harness 做包含匹配；不要纳入 dsh-* 这类子进程，它们可能在主进程退出后还在收尾，
+    # 会把安装器卡在等待循环里。
+    return @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.ProcessName -match 'deepseek' -or $_.ProcessName -match 'harness'
+    })
 }
 
 function Wait-ForDshExit {
@@ -456,6 +462,9 @@ function Invoke-Install {
         Say ''
         Say '如果 DSH 的插件列表里仍然显示旧版本号：那是宿主进程还在跑旧代码。'
         Say '插件列表读的是进程启动时的快照 —— 托盘右键退出、确认任务管理器里没有 DeepSeek Harness，再启动一次。'
+        Say ''
+        Say '同理：插件面板里如果出现红字「宿主侧插件是 x.y.z，界面是 a.b.c：两边对不上」，'
+        Say '也是没退干净 —— 那不是坏了，完全退出再打开就一致了。'
     } else {
         Write-Host ('安装过程中有 ' + $script:failures + ' 处失败，见上面的红字。') -ForegroundColor Red
         Say '可以把整个窗口截图发给插件作者。'

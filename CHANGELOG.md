@@ -2,6 +2,12 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.5.18
+
+- 安装器防呆：Windows 端进程检测不再只认 DeepSeek Harness 这个字面名字（改名/换壳会漏检，漏检就装成宿主旧、界面新）；mac 端从「提示一次」改为循环复查，并明确「点红叉只是关窗口，⌘Q 才算退出」。
+- 安装完成提示补上顾客实际会看到的那句红字（宿主侧插件是 x，界面是 y：两边对不上），照它自查即可。
+- 插件运行代码与 0.5.17 相同。
+
 ## 0.5.17
 
 - 分发工具链：新增 `release/installer-windows.zip`（CDN 与浏览器都拒收裸 `.cmd`）与 `docs/download.html` 国内下载页（jsDelivr gcore 节点，GitHub Pages 托管）；插件运行代码与 0.5.16 相同。

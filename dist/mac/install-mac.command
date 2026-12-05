@@ -167,9 +167,20 @@ fi
 
 step "1/6 检查 DeepSeek Harness 是否在运行"
 if pgrep -f "DeepSeek Harness" >/dev/null 2>&1; then
-  warn "DeepSeek Harness 正在运行，安装时要改 node_modules，建议先退出。"
-  printf '    退出后按回车继续（Ctrl+C 取消）'
-  read -r _
+  warn "DeepSeek Harness 正在运行。"
+  say  "    它把插件代码在启动时就装进内存了：这时候装新版，会出现「宿主 0.5.x / 界面 0.5.y 两边对不上」，"
+  say  "    面板里一直挂一条红字，功能半残。"
+  say  "    请在菜单栏图标里点「退出」，或者按 ⌘Q 完全退出 —— 点窗口左上角的红叉只是关窗口，不算退出。"
+  while pgrep -f "DeepSeek Harness" >/dev/null 2>&1; do
+    printf '    确认已完全退出后按回车继续（输入 s 跳过检查）：'
+    read -r ans
+    case "$ans" in
+      s|S) warn "已跳过。装完记得 ⌘Q 退出再打开，否则界面和宿主会对不上。"; break ;;
+    esac
+    if pgrep -f "DeepSeek Harness" >/dev/null 2>&1; then
+      warn "它还在运行 —— 可能只是关掉了窗口。"
+    fi
+  done
 fi
 ok "继续"
 

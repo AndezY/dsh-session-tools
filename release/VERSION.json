@@ -1,22 +1,22 @@
 {
-    "version":  "0.5.17",
-    "builtAt":  "2026-12-02T09:18:38Z",
+    "version":  "0.5.18",
+    "builtAt":  "2026-12-05T19:05:33Z",
     "files":  {
                   "installer-windows.cmd":  {
-                                                "bytes":  125529,
-                                                "sha256":  "ea32a93402d1d840e64ebc3e7ffcdedc14aea956f6e6b3ce047b69cdb1528eb2"
+                                                "bytes":  126501,
+                                                "sha256":  "0b1f6e6412282cd973b77b32f6fe3b13f3a61b60e16be1c464b00bd76957703a"
                                             },
                   "installer-windows.zip":  {
-                                                "bytes":  82847,
-                                                "sha256":  "b39391ca30ef50bded2b60d9f238363c207b4c80f82a5fc3615bfd34289509af"
+                                                "bytes":  83418,
+                                                "sha256":  "a65c0c02bc9ece4b990e462f024046c8952cc6c24e9217d49f8b823d582e531f"
                                             },
                   "installer-mac.zip":  {
-                                            "bytes":  72176,
-                                            "sha256":  "562af03c5d2c127cc0b2aaa1f0d5fafe1976588b76c9d70852d10c661a68ab35"
+                                            "bytes":  72490,
+                                            "sha256":  "5999baa7d49c3a00822301817cd7b52781a8e4cb134f5f5b9cbe53eb8256a60f"
                                         },
                   "installer-mac.tar.gz":  {
-                                               "bytes":  66401,
-                                               "sha256":  "c7bfa83e21095d55b2a20b88eae3ba33d764ccfa0f3c7c2fba042426dc78d249"
+                                               "bytes":  66701,
+                                               "sha256":  "331a9bf25fd28a5a2e6fd6623ff0a9d9dcb5e4f83d4cb03592bdef6944f2dff2"
                                            }
               }
 }
