@@ -73,12 +73,12 @@
 
   <div class="card">
     <h2>macOS</h2>
-    <p>Intel / Apple 芯片通用 · 解压后先执行 <code>chmod +x install-mac.command</code>，再双击运行（首次会被 Gatekeeper 拦，右键 → 打开）。</p>
+    <p>Intel / Apple 芯片通用 · 双击解压后直接双击 <code>install-mac.command</code>（.tar.gz 保留了执行权限，不用 chmod；首次被 Gatekeeper 拦就右键 → 打开）。</p>
     <a class="btn" id="dl-mac" href="#" rel="noopener">
-      <span>下载 macOS 安装包（.zip）</span><span class="sz" id="sz-mac">—</span>
+      <span>下载 macOS 安装包（.tar.gz）</span><span class="sz" id="sz-mac">—</span>
     </a>
     <div class="alt">
-      <a id="dl-mac-tar" href="#" rel="noopener">备用 .tar.gz</a>
+      <a id="dl-mac-zip" href="#" rel="noopener">.zip 版（要 chmod）</a>
       <a id="dl-mac-gh" href="#" rel="noopener">GitHub 备用</a>
     </div>
     <div class="mono" id="sha-mac" style="margin-top:10px"></div>
@@ -125,8 +125,8 @@
   link('dl-win', BASE + 'installer-windows.zip');
   link('dl-win-cmd', BASE + 'installer-windows.cmd');
   link('dl-win-gh', GHREL);
-  link('dl-mac', BASE + 'installer-mac.zip');
-  link('dl-mac-tar', BASE + 'installer-mac.tar.gz');
+  link('dl-mac', BASE + 'installer-mac.tar.gz');
+  link('dl-mac-zip', BASE + 'installer-mac.zip');
   link('dl-mac-gh', GHREL);
   link('gh', 'https://github.com/AndezY/dsh-session-tools');
 
@@ -142,9 +142,9 @@
         set('sz-win', kb(f['installer-windows.zip'].bytes));
         set('sha-win', 'sha256 ' + f['installer-windows.zip'].sha256);
       }
-      if (f['installer-mac.zip']) {
-        set('sz-mac', kb(f['installer-mac.zip'].bytes));
-        set('sha-mac', 'sha256 ' + f['installer-mac.zip'].sha256);
+      if (f['installer-mac.tar.gz']) {
+        set('sz-mac', kb(f['installer-mac.tar.gz'].bytes));
+        set('sha-mac', 'sha256 ' + f['installer-mac.tar.gz'].sha256);
       }
     })
     .catch(function () {
@@ -157,7 +157,7 @@
   if (swap) {
     swap.addEventListener('click', function (e) {
       e.preventDefault();
-      ['dl-win', 'dl-win-cmd', 'dl-mac', 'dl-mac-tar'].forEach(function (id) {
+      ['dl-win', 'dl-win-cmd', 'dl-mac', 'dl-mac-zip'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el && el.href) el.href = el.href.replace(BASE, ALT);
       });
