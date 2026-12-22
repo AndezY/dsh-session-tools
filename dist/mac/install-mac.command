@@ -195,7 +195,7 @@ if [ -z "${NODE_BIN:-}" ]; then
   exit 2
 fi
 PLUGIN_VERSION="$(read_version "$PAYLOAD")"
-ok "$PLUGIN_NAME $PLUGIN_VERSION（原创作者 Weilong）"
+ok "${PLUGIN_NAME} ${PLUGIN_VERSION}（原创作者 Weilong）"
 
 step "3/6 放进 plugins 目录"
 mkdir -p "$DSH_HOME_DIR/plugins"
@@ -267,7 +267,7 @@ if [ "$fails" -eq 0 ]; then
   say ""
   say "想确认插件已加载，终端里跑："
   say "  curl -s -X POST http://127.0.0.1:19387/session-tools/api -H 'content-type: application/json' -d '{\"op\":\"ping\"}'"
-  say "  返回里 version 应该是 $PLUGIN_VERSION，author 是 Weilong。"
+  say "  返回里 version 应该是 ${PLUGIN_VERSION}，author 是 Weilong。"
 else
   printf '\033[31m安装过程中有 %s 处失败，见上面的红字。\033[0m\n' "$fails"
 fi

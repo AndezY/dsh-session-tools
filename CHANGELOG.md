@@ -2,6 +2,12 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.5.20
+
+- 修 macOS 安装器在 Bash 3.2（系统自带）下的崩溃：`$PLUGIN_VERSION（…）` 中变量名后紧跟中文全角括号，
+  旧版 bash 会把多字节字符当成变量名的一部分，报 `PLUGIN_VERSION?: unbound variable` 并停在「2/6 解包」。
+  全部改成 `${VAR}` 花括号写法。Windows 安装器不受影响。
+
 ## 0.5.19
 
 - 版本错位红字加了一条可复制的清场命令（macOS `pkill -f "DeepSeek Harness"` / Windows `taskkill ... /F`）。
